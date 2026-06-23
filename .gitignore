@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Build output
+*.app
+*.dmg
+build/
+dist/
+
+# Third-party libs fetched by build.sh (re-downloaded on build)
+Resources/marked.min.js
+Resources/highlight.min.js
+Resources/hljs-light.css
+Resources/hljs-dark.css

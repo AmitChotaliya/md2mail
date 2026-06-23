@@ -1,0 +1,44 @@
+import SwiftUI
+import AppKit
+
+@main
+struct MarkdownMailApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @StateObject private var state = AppState()
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .environmentObject(state)
+                .frame(minWidth: 760, minHeight: 460)
+        }
+        .windowStyle(.titleBar)
+        .commands {
+            // File menu
+            CommandGroup(replacing: .newItem) {
+                Button("Open…") { state.openFile() }
+                    .keyboardShortcut("o", modifiers: .command)
+                Button("Save") { state.saveFile() }
+                    .keyboardShortcut("s", modifiers: .command)
+                Button("Save As…") { state.saveFileAs() }
+                    .keyboardShortcut("s", modifiers: [.command, .shift])
+            }
+            // Copy-for-email lives under Edit
+            CommandGroup(after: .pasteboard) {
+                Divider()
+                Button("Copy for Email (formatted)") { state.requestCopyForEmail() }
+                    .keyboardShortcut("c", modifiers: [.command, .shift])
+            }
+        }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        true
+    }
+}

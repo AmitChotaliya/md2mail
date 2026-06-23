@@ -1,0 +1,53 @@
+name: Build DMG
+
+on:
+  push:
+    tags: ["v*"]          # tag a release (e.g. v1.0.0) -> publishes a DMG to Releases
+  workflow_dispatch: {}    # or run manually -> DMG available as a build artifact
+
+permissions:
+  contents: write          # needed to create a Release and upload assets
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: swift --version
+
+      - name: Build app bundle
+        run: ./build.sh
+
+      - name: Package DMG
+        run: |
+          set -euo pipefail
+          APP="MD2Mail.app"
+          VOL="MD2Mail"
+          mkdir -p dist/stage
+          cp -R "$APP" dist/stage/
+          ln -s /Applications dist/stage/Applications
+          hdiutil create -volname "$VOL" \
+            -srcfolder dist/stage \
+            -ov -format UDZO \
+            "dist/MD2Mail.dmg"
+          ls -lh dist
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MD2Mail-dmg
+          path: dist/MD2Mail.dmg
+
+      - name: Publish to Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/MD2Mail.dmg \
+            --title "MD2Mail ${GITHUB_REF_NAME}" \
+            --notes "Automated build of MD2Mail ${GITHUB_REF_NAME}. Download the DMG, open it, and drag MD2Mail to Applications. (Ad-hoc signed — on first launch, right-click the app and choose Open.)" \
+            --generate-notes
