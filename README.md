@@ -13,6 +13,16 @@ Grab the latest `MD2Mail.dmg` from
 [**Releases**](../../releases), open it, and drag **MD2Mail** to Applications.
 Or build it yourself (see below).
 
+> **First launch (important).** The app is ad-hoc signed, not Apple-notarized,
+> so macOS quarantines it after download and the Dock icon just *bounces and
+> quits*. Clear the quarantine flag once:
+>
+> ```bash
+> xattr -dr com.apple.quarantine "/Applications/MD2Mail.app"
+> ```
+>
+> Then open it normally. (This is a one-time step per download.)
+
 ## Features
 
 - **Side-by-side** live preview that updates as you type.

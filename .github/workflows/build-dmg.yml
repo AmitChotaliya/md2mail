@@ -49,5 +49,11 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             dist/MD2Mail.dmg \
             --title "MD2Mail ${GITHUB_REF_NAME}" \
-            --notes "Automated build of MD2Mail ${GITHUB_REF_NAME}. Download the DMG, open it, and drag MD2Mail to Applications. (Ad-hoc signed — on first launch, right-click the app and choose Open.)" \
+            --notes "Automated build of MD2Mail ${GITHUB_REF_NAME}. Download the DMG, open it, and drag MD2Mail to Applications.
+
+**First launch:** the app is ad-hoc signed (not notarized), so macOS quarantines it and the Dock icon just bounces. Clear it once with:
+\`\`\`
+xattr -dr com.apple.quarantine \"/Applications/MD2Mail.app\"
+\`\`\`
+then open normally." \
             --generate-notes
