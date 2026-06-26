@@ -4,7 +4,7 @@ import AppKit
 @main
 struct MarkdownMailApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @StateObject private var state = AppState()
+    @StateObject private var state = AppState.shared
 
     var body: some Scene {
         WindowGroup {
@@ -40,5 +40,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
+    }
+    // Called when files are opened via Finder "Open With", double-click,
+    // drag-onto-icon, or the `open -a` command.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if let url = urls.first {
+            AppState.shared.load(url: url)
+        }
+        NSApp.activate(ignoringOtherApps: true)
     }
 }

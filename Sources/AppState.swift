@@ -25,6 +25,8 @@ enum PreviewTheme: String, CaseIterable, Identifiable {
 
 @MainActor
 final class AppState: ObservableObject {
+    static let shared = AppState()
+
     @Published var markdown: String = AppState.sampleDoc
     @Published var editorTheme: EditorTheme = .dark
     @Published var previewTheme: PreviewTheme = .white   // default white, independent of editor
@@ -43,10 +45,16 @@ final class AppState: ObservableObject {
         panel.canChooseDirectories = false
         panel.allowedContentTypes = AppState.markdownTypes
         if panel.runModal() == .OK, let url = panel.url {
-            if let text = try? String(contentsOf: url, encoding: .utf8) {
-                markdown = text
-                fileURL = url
-            }
+            load(url: url)
+        }
+    }
+
+    /// Load a markdown file from disk (used by the Open panel and by
+    /// Finder "Open With" / double-click via the app delegate).
+    func load(url: URL) {
+        if let text = try? String(contentsOf: url, encoding: .utf8) {
+            markdown = text
+            fileURL = url
         }
     }
 
