@@ -44,19 +44,19 @@ Or build it yourself (see below).
 Requires only Apple's **Command Line Tools** (`swiftc`) — no Xcode.
 
 ```bash
-./build.sh
+./build.sh           # build MD2Mail.app in the project folder (for testing)
 open "MD2Mail.app"
+
+./build.sh install   # build AND install to /Applications as the single copy
 ```
 
 `build.sh` downloads `marked` + `highlight.js` once into `Resources/` (cached),
 compiles the Swift sources into `MD2Mail.app`, and ad-hoc code-signs it.
 After the first build it works with no network.
 
-To move it into Applications:
-
-```bash
-cp -R "MD2Mail.app" /Applications/
-```
+`./build.sh install` replaces any existing `/Applications/MD2Mail.app`, removes
+the local build, and refreshes LaunchServices — so you always end up with
+exactly one copy installed (no duplicate "Open With" / Launchpad entries).
 
 ## Typical workflow
 

@@ -35,5 +35,22 @@ cp "$RES"/*.js "$RES"/*.css "$RES"/preview.html "$APP/Contents/Resources/"
 echo "==> Ad-hoc code signing"
 codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
 
-echo "==> Done: $APP"
-echo "    Run with:  open \"$APP\"   (or double-click it in Finder)"
+# `./build.sh install` -> replace the single /Applications copy with this
+# build and leave no stray bundle behind (avoids duplicate app entries).
+if [ "${1:-}" = "install" ]; then
+  echo "==> Installing to /Applications (replacing any existing copy)"
+  pkill -f "MacOS/$EXEC" 2>/dev/null || true
+  sleep 1
+  rm -rf "/Applications/$APP"
+  ditto "$APP" "/Applications/$APP"
+  rm -rf "$APP"
+  # Refresh LaunchServices so only the installed copy is registered.
+  LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+  "$LSREG" -f "/Applications/$APP" >/dev/null 2>&1 || true
+  echo "==> Installed: /Applications/$APP  (no other copies)"
+  echo "    Launch with:  open -a \"$EXEC\""
+else
+  echo "==> Done: $APP"
+  echo "    Test with:     open \"$APP\""
+  echo "    Install with:  ./build.sh install   (single copy in /Applications)"
+fi

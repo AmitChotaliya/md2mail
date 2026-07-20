@@ -7,7 +7,9 @@ struct MarkdownMailApp: App {
     @StateObject private var state = AppState.shared
 
     var body: some Scene {
-        WindowGroup {
+        // A single, unique window (not WindowGroup) so opening files or
+        // relaunching never spawns duplicate windows.
+        Window("MD2Mail", id: "main") {
             ContentView()
                 .environmentObject(state)
                 .frame(minWidth: 760, minHeight: 460)
